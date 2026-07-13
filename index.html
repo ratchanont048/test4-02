@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>หมอคิว (MorQ) · ระบบคัดกรองและจัดลำดับคิวผู้ป่วย</title>
+
+<!-- ฟอนต์: Kanit สำหรับหัวเรื่อง, Sarabun สำหรับเนื้อหาไทย, JetBrains Mono สำหรับตัวเลข/ข้อมูลคิว -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=Sarabun:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ============================================================
+       แถบสาธิต (Demo switcher) — ใช้สลับดูหน้าต่าง ๆ ได้ทันทีเพื่อการนำเสนอ
+       ไม่ใช่ส่วนหนึ่งของ flow จริงของผู้ใช้ แต่ช่วยให้กรรมการ/ผู้ใช้ต้นแบบ
+       เข้าถึงทุกหน้าได้สะดวกระหว่างสาธิตโครงงาน
+  ============================================================ -->
+  <nav class="demo-switcher" aria-label="สลับหน้าสำหรับสาธิต">
+    <span class="demo-switcher__label">โหมดสาธิต</span>
+    <button class="demo-switcher__btn" data-goto="page-login">ล็อกอิน</button>
+    <button class="demo-switcher__btn" data-goto="page-form">กรอกข้อมูล</button>
+    <button class="demo-switcher__btn" data-goto="page-result">ผลคัดกรอง</button>
+    <button class="demo-switcher__btn" data-goto="page-dashboard">แดชบอร์ด</button>
+  </nav>
+
+  <main class="app-shell">
+
+    <!-- ============================================================
+         หน้า 1: LOGIN — เลือกบทบาท (ผู้ป่วย / เจ้าหน้าที่) แล้วเข้าสู่ระบบ
+    ============================================================ -->
+    <section id="page-login" class="page page--active" data-page>
+      <div class="card card--login">
+
+        <div class="brand">
+          <div class="brand__badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none">
+              <path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="brand__text">
+            <h1 class="brand__title">หมอคิว</h1>
+            <p class="brand__subtitle">MorQ · คัดกรองอาการ จัดคิวอัตโนมัติ</p>
+          </div>
+        </div>
+
+        <!-- เส้น ECG เคลื่อนไหว — ลายเซ็นภาพของหน้าล็อกอิน สื่อถึง "การวัดสัญญาณชีพ" -->
+        <div class="ecg" aria-hidden="true">
+          <svg viewBox="0 0 300 60" preserveAspectRatio="none">
+            <path class="ecg__line" d="M0,30 L60,30 L75,30 L85,8 L95,52 L105,30 L120,30 L300,30"
+                  fill="none" stroke-width="2.5" />
+          </svg>
+        </div>
+
+        <div class="role-tabs" role="tablist" aria-label="เลือกประเภทผู้ใช้">
+          <button class="role-tab role-tab--active" data-role="patient" role="tab" aria-selected="true">ผู้ป่วย</button>
+          <button class="role-tab" data-role="staff" role="tab" aria-selected="false">เจ้าหน้าที่</button>
+        </div>
+
+        <form id="login-form" class="form" novalidate>
+          <label class="field">
+            <span class="field__label">เลขบัตรประชาชน / เบอร์โทรศัพท์</span>
+            <input class="field__input" type="text" name="username" placeholder="เช่น 0812345678" autocomplete="username" />
+          </label>
+          <label class="field">
+            <span class="field__label">รหัสผ่าน</span>
+            <input class="field__input" type="password" name="password" placeholder="••••••••" autocomplete="current-password" />
+          </label>
+
+          <button type="submit" class="btn btn--primary btn--block">เข้าสู่ระบบ</button>
+          <p class="form__hint">* ต้นแบบสาธิต — กรอกข้อมูลใดก็ได้แล้วกดเข้าสู่ระบบเพื่อดำเนินการต่อ</p>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         หน้า 2: แบบฟอร์มกรอกข้อมูลผู้ป่วย — ชื่อ อายุ เพศ อาการ
+    ============================================================ -->
+    <section id="page-form" class="page" data-page>
+      <div class="card">
+        <header class="page-header">
+          <button class="icon-btn" data-goto="page-login" aria-label="ย้อนกลับ">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div>
+            <h2 class="page-header__title">ข้อมูลผู้ป่วย</h2>
+            <p class="page-header__step">ขั้นตอน 1 จาก 2 · แจ้งอาการเบื้องต้น</p>
+          </div>
+        </header>
+
+        <form id="patient-form" class="form">
+
+          <label class="field">
+            <span class="field__label">ชื่อ-นามสกุล</span>
+            <input class="field__input" type="text" id="p-name" placeholder="เช่น สมชาย ใจดี" required />
+          </label>
+
+          <div class="field-row">
+            <label class="field">
+              <span class="field__label">อายุ (ปี)</span>
+              <input class="field__input field__input--mono" type="number" id="p-age" min="0" max="120" placeholder="0" required />
+            </label>
+
+            <fieldset class="field">
+              <legend class="field__label">เพศ</legend>
+              <div class="radio-group">
+                <label class="radio-chip"><input type="radio" name="gender" value="ชาย" checked><span>ชาย</span></label>
+                <label class="radio-chip"><input type="radio" name="gender" value="หญิง"><span>หญิง</span></label>
+                <label class="radio-chip"><input type="radio" name="gender" value="อื่น ๆ"><span>อื่น ๆ</span></label>
+              </div>
+            </fieldset>
+          </div>
+
+          <label class="field">
+            <span class="field__label">อาการสำคัญ (บรรยายด้วยคำพูดของท่าน)</span>
+            <textarea class="field__input" id="p-symptom" rows="3" placeholder="เช่น ปวดท้องด้านขวาล่างมา 2 วัน มีไข้ต่ำ ๆ"></textarea>
+          </label>
+
+          <div class="field">
+            <span class="field__label">อาการที่พบร่วม (เลือกได้มากกว่า 1 ข้อ)</span>
+            <div class="checkbox-grid">
+              <label class="checkbox-chip"><input type="checkbox" name="flag" value="chest_pain"><span>เจ็บแน่นหน้าอก</span></label>
+              <label class="checkbox-chip"><input type="checkbox" name="flag" value="breathless"><span>หายใจลำบาก / หอบเหนื่อย</span></label>
+              <label class="checkbox-chip"><input type="checkbox" name="flag" value="unconscious"><span>ซึมลง / หมดสติ</span></label>
+              <label class="checkbox-chip"><input type="checkbox" name="flag" value="bleeding"><span>เลือดออกไม่หยุด</span></label>
+              <label class="checkbox-chip"><input type="checkbox" name="flag" value="seizure"><span>ชัก</span></label>
+              <label class="checkbox-chip"><input type="checkbox" name="flag" value="high_fever"><span>ไข้สูงเกิน 39°C</span></label>
+              <label class="checkbox-chip"><input type="checkbox" name="flag" value="severe_headache"><span>ปวดศีรษะรุนแรงฉับพลัน</span></label>
+              <label class="checkbox-chip"><input type="checkbox" name="flag" value="vomiting_blood"><span>อาเจียน/ถ่ายเป็นเลือด</span></label>
+            </div>
+          </div>
+
+          <label class="field">
+            <span class="field__label">ระดับความเจ็บปวด: <output id="pain-output" class="pain-output">0</output>/10</span>
+            <input class="range" type="range" id="p-pain" min="0" max="10" step="1" value="0" />
+          </label>
+
+          <button type="submit" class="btn btn--primary btn--block">ส่งข้อมูลเพื่อคัดกรอง</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         หน้า 3: ผลการคัดกรอง — แสดงระดับความเร่งด่วน (แดง/เหลือง/เขียว)
+    ============================================================ -->
+    <section id="page-result" class="page" data-page>
+      <div class="card card--result">
+        <header class="page-header page-header--center">
+          <h2 class="page-header__title">ผลการคัดกรองอาการ</h2>
+          <p class="page-header__step" id="result-name-line">—</p>
+        </header>
+
+        <div class="triage-badge" id="triage-badge">
+          <span class="triage-badge__level" id="triage-level">เขียว</span>
+          <span class="triage-badge__label" id="triage-label">ไม่เร่งด่วน</span>
+        </div>
+
+        <div class="queue-ticket">
+          <span class="queue-ticket__label">หมายเลขคิวของท่าน</span>
+          <span class="queue-ticket__number" id="queue-number">A-000</span>
+        </div>
+
+        <div class="advice-box" id="advice-box">
+          <h3 class="advice-box__title">คำแนะนำเบื้องต้น</h3>
+          <ul class="advice-list" id="advice-list">
+            <li>กำลังประมวลผล...</li>
+          </ul>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn--ghost" data-goto="page-form">คัดกรองใหม่</button>
+          <button class="btn btn--primary" data-goto="page-dashboard">ดูสถานะคิว</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         หน้า 4: แดชบอร์ดเจ้าหน้าที่ — คิวผู้ป่วยเรียงตามความเร่งด่วน
+    ============================================================ -->
+    <section id="page-dashboard" class="page" data-page>
+      <div class="dashboard">
+        <header class="page-header">
+          <div>
+            <h2 class="page-header__title">แดชบอร์ดคิวผู้ป่วย</h2>
+            <p class="page-header__step">เรียงลำดับตามความเร่งด่วนโดยอัตโนมัติ</p>
+          </div>
+          <button class="icon-btn" data-goto="page-login" aria-label="ออกจากระบบ">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </header>
+
+        <div class="summary-row" id="summary-row"></div>
+
+        <div class="filter-row" id="filter-row">
+          <button class="filter-chip filter-chip--active" data-filter="all">ทั้งหมด</button>
+          <button class="filter-chip filter-chip--red" data-filter="red">วิกฤต</button>
+          <button class="filter-chip filter-chip--yellow" data-filter="yellow">เร่งด่วน</button>
+          <button class="filter-chip filter-chip--green" data-filter="green">ไม่เร่งด่วน</button>
+        </div>
+
+        <ul class="queue-list" id="queue-list" aria-live="polite">
+          <!-- การ์ดผู้ป่วยแต่ละคนถูกสร้างด้วย JavaScript จากข้อมูลจำลอง -->
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
